@@ -24,6 +24,20 @@
   boot.initrd.kernelModules = [ ];
   boot.kernelModules = [ "kvm-amd" ];
   boot.extraModulePackages = [ ];
+  boot.kernelParams = [ "quiet" ];
+
+  boot.plymouth = {
+    enable = true;
+    theme = "pixels";
+    themePackages = with pkgs; [
+      # By default we would install all themes
+      (adi1090x-plymouth-themes.override {
+        selected_themes = [ "pixels" ];
+      })
+    ];
+  };
+
+  stylix.targets.plymouth.enable = false;
 
   fileSystems."/" = {
     device = "/dev/disk/by-uuid/709d4a5b-34bb-4366-862f-9ed426e804c0";
