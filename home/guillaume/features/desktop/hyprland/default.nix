@@ -7,6 +7,8 @@
 let
   inherit (lib) mkIf;
   cfg = config.home-config.desktop.wayland;
+
+  lua = lib.generators.mkLuaInline;
 in
 {
   imports = [
@@ -21,20 +23,30 @@ in
     enable = true;
     systemd.enable = false;
 
-    configType = "hyprlang";
+    configType = "lua";
     xwayland.enable = true;
 
-    extraConfig =
-      let
-        swaync = lib.getExe' pkgs.swaynotificationcenter "swaync";
-        hypridle = lib.getExe pkgs.hypridle;
-      in
-      ''
-        exec-once = ${swaync}
-        exec-once = ${hypridle}
-      '';
-
     settings = {
+
+      on =
+        let
+          swaync = lib.getExe' pkgs.swaynotificationcenter "swaync";
+          hypridle = lib.getExe pkgs.hypridle;
+        in
+        [
+          {
+            _args = [
+              "hyprland.start"
+              (lua ''
+                function()
+                  hl.exec_cmd("${hypridle}")
+                  hl.exec_cmd("${swaync}")
+                end
+              '')
+            ];
+          }
+        ];
+
       env = [
         "ELECTRON_OZONE_PLATFORM_HINT,auto"
         "WLR_NO_HARDWARE_CURSORS,1"
