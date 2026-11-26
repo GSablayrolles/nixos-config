@@ -48,27 +48,50 @@ in
         ];
 
       env = [
-        "ELECTRON_OZONE_PLATFORM_HINT,auto"
-        "WLR_NO_HARDWARE_CURSORS,1"
-        "NIXOS_OZONE_WL,1"
+        {
+          _args = [
+            "ELECTRON_OZONE_PLATFORM_HINT"
+            "auto"
+          ];
+        }
+        {
+          _args = [
+            "NIXOS_OZONE_WL"
+            "1"
+          ];
+        }
+        {
+          _args = [
+            "WLR_NO_HARDWARE_CURSORS"
+            "1"
+          ];
+        }
       ];
 
-      input = {
-        kb_layout = "fr,us";
-        touchpad = {
-          disable_while_typing = false;
-          natural_scroll = true;
+      config = {
+
+        input = {
+          kb_layout = "fr,us";
+          touchpad = {
+            disable_while_typing = false;
+            natural_scroll = true;
+          };
+        };
+
+        misc = {
+          mouse_move_enables_dpms = true;
+          focus_on_activate = true;
         };
       };
 
       gesture = [
-        "3, horizontal, workspace"
+        {
+          fingers = 3;
+          direction = "horizontal";
+          action = "workspace";
+        }
       ];
 
-      misc = {
-        mouse_move_enables_dpms = true;
-        focus_on_activate = true;
-      };
     };
   };
 }

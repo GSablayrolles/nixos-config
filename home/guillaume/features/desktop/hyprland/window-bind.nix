@@ -23,7 +23,7 @@ let
     ];
   };
 
-  workspaces = (map toString (lib.range 0 9)) ++ (map (n: "F${toString n}") (lib.range 1 12));
+  workspaces = (map toString (lib.range 0 9));
   # Map keys to hyprland directions
   directions = rec {
     left = "l";
@@ -82,7 +82,7 @@ in
     ]
     ++
       # Change workspace
-      (map (n: (bind "SUPER + ${toAzerty n}" (dsp "focus({ workspace = ${n} })"))) workspaces)
+      (map (n: (bind "SUPER + ${toAzerty n}" (dsp ''focus({ workspace = "${n}" })''))) workspaces)
     ++
       # Move window to workspace
       (map (
@@ -91,28 +91,29 @@ in
     ++
       # Move focus
       (lib.mapAttrsToList (
-        key: direction: (bind "SUPER + ${key}" (dsp "focus({ direction = ${direction} })"))
+        key: direction: (bind "SUPER + ${key}" (dsp ''focus({ direction = "${direction}" })''))
       ) directions)
     ++
       # Swap windows
       (lib.mapAttrsToList (
-        key: direction: (bind "SUPER + SHIFT + ${key}" (dsp "window.swap({ direction = ${direction} })"))
+        key: direction:
+        (bind "SUPER + SHIFT + ${key}" (dsp ''window.swap({ direction = "${direction}" })''))
       ) directions)
     ++
       # Move monitor focus
       (lib.mapAttrsToList (
-        key: direction: (bind "SUPER + CONTROL + ${key}" (dsp "focus({ monitor = ${direction} })"))
+        key: direction: (bind "SUPER + CONTROL + ${key}" (dsp ''focus({ monitor = "${direction}" })''))
       ) directions)
     ++
       # Move window to other monitor
       (lib.mapAttrsToList (
         key: direction:
-        (bind "SUPER + CONTROL +  SHIFT + ${key}" (dsp "window.move({ monitor = ${direction} })"))
+        (bind "SUPER + CONTROL +  SHIFT + ${key}" (dsp ''window.move({ monitor = "${direction}" })''))
       ) directions)
     ++
       # Move workspace to other monitor
       (lib.mapAttrsToList (
-        key: direction: (bind "SUPER + ALT + ${key}" (dsp "workspace.move({ monitor = ${direction} })"))
+        key: direction: (bind "SUPER + ALT + ${key}" (dsp ''workspace.move({ monitor = "${direction}" })''))
       ) directions);
   };
 }

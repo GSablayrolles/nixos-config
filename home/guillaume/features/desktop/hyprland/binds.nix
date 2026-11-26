@@ -7,30 +7,22 @@
 let
   inherit (lib) mkIf;
   cfg = config.home-config.desktop.wayland;
+
+  lua = lib.generators.mkLuaInline;
+  dsp = s: lua "hl.dsp.${s}";
+  bind = key: action: {
+    _args = [
+      key
+      action
+    ];
+  };
 in
 {
-  wayland = mkIf cfg.hyprland.enable {
-    windowManager.hyprland.settings.binde =
+  wayland.windowManager.hyprland.settings = mkIf cfg.hyprland.enable {
+    bind =
       let
         brightnessctl = "${pkgs.brightnessctl}/bin/brightnessctl";
         pactl = "${pkgs.pulseaudio}/bin/pactl";
-      in
-      [
-        # Brightness
-        ",XF86MonBrightnessUp,exec,${brightnessctl} set +5%"
-        ",XF86MonBrightnessDown,exec,${brightnessctl} set 5%-"
-        # Volume
-        ",XF86AudioRaiseVolume,exec,${pactl} set-sink-volume @DEFAULT_SINK@ +5%"
-        ",XF86AudioLowerVolume,exec,${pactl} set-sink-volume @DEFAULT_SINK@ -5%"
-        "SHIFT,XF86AudioRaiseVolume,exec,${pactl} set-sink-volume @DEFAULT_SINK@ +1%"
-        "SHIFT,XF86AudioLowerVolume,exec,${pactl} set-sink-volume @DEFAULT_SINK@ -1%"
-        ",XF86AudioMute,exec,${pactl} set-sink-mute @DEFAULT_SINK@ toggle"
-        "SHIFT,XF86AudioMute,exec,${pactl} set-source-mute @DEFAULT_SOURCE@ toggle"
-        ",XF86AudioMicMute,exec,${pactl} set-source-mute @DEFAULT_SOURCE@ toggle"
-      ];
-
-    windowManager.hyprland.settings.bind =
-      let
         hyprlock = "${pkgs.hyprlock}/bin/hyprlock";
         swaync-client = "${pkgs.swaynotificationcenter}/bin/swaync-client";
         grimblast = "${pkgs.grimblast}/bin/grimblast";
@@ -38,46 +30,56 @@ in
         killall = "${pkgs.killall}/bin/killall";
       in
       [
-        "SUPER,T,exec,${terminal}"
+        # Brightness
+        (bind "XF86MonBrightnessUp" (dsp ''exec_cmd("${brightnessctl} set +5%")''))
+        (bind "XF86MonBrightnessDown" (dsp ''exec_cmd("${brightnessctl} set 5%-")''))
 
-        "SUPER, C, exec, cliphist list | rofi -dmenu | cliphist decode | wl-copy" # Clipboard manager
+        # Volume
+        (bind "XF86AudioRaiseVolume" (dsp ''exec_cmd("${pactl} set-sink-volume @DEFAULT_SINK@ +5%")''))
+        (bind "XF86AudioLowerVolume" (dsp ''exec_cmd("${pactl} set-sink-volume @DEFAULT_SINK@ -5%")''))
+        (bind "SHIFT + XF86AudioRaiseVolume" (
+          dsp ''exec_cmd("${pactl} set-sink-volume @DEFAULT_SINK@ +1%")''
+        ))
+        (bind "SHIFT + XF86AudioLowerVolume" (
+          dsp ''exec_cmd("${pactl} set-sink-volume @DEFAULT_SINK@ -1%")''
+        ))
+        (bind "XF86AudioMute" (dsp ''exec_cmd("${pactl} set-sink-mute @DEFAULT_SINK@ toggle")''))
+        (bind "SHIFT + XF86AudioMute" (
+          dsp ''exec_cmd("${pactl} set-source-mute @DEFAULT_SOURCE@ toggle")''
+        ))
+        (bind "XF86AudioMicMute" (dsp ''exec_cmd("${pactl} set-source-mute @DEFAULT_SOURCE@ toggle")''))
+
+        (bind "SUPER + T" (dsp ''exec_cmd("${terminal}")''))
+
+        (bind "SUPER + C" (dsp ''exec_cmd("cliphist list | rofi -dmenu | cliphist decode | wl-copy")'')) # Clipboard manager
 
         # Screenshotting
-        ",Print,exec,${grimblast} --notify copy area"
-        "ALT,Print,exec,${grimblast} --notify save area"
-        "SHIFT,Print,exec,${grimblast} --notify copy active"
-        "CONTROL,Print,exec,${grimblast} --notify copy screen"
-        "SUPER,Print,exec,${grimblast} --notify copy window"
-      ]
-      # Launcher
-      ++ [
-        "SUPER,x,exec,rofi -show drun -sidebar-mode"
-        "SUPERSHIFT,x,exec,rofi -show run"
-        "SUPER,tab,exec,rofi -show window"
-      ]
-      # Waybar
-      ++ [
-        "SUPERSHIFT,w,exec,${killall} -SIGUSR1 .waybar-wrapped"
-      ]
-      # Wlogout
-      ++ [
-        "SUPERSHIFT,a,exec, pkill -x wlogout || wlogout -b 4"
-      ]
-      ++
+        (bind "Print" (dsp ''exec_cmd("${grimblast} --notify copy area")''))
+        (bind "ALT + Print" (dsp ''exec_cmd("${grimblast} --notify save area")''))
+        (bind "SHIFT + Print" (dsp ''exec_cmd("${grimblast}  --notify copy active")''))
+        (bind "CONTROL + Print" (dsp ''exec_cmd("${grimblast} --notify copy screen")''))
+        (bind "SUPER + Print" (dsp ''exec_cmd("${grimblast} --notify copy window")''))
+
+        # Launcher
+        (bind "SUPER + X" (dsp ''exec_cmd("rofi -show drun -sidebar-mode")''))
+        (bind "SUPER + SHIFT + X" (dsp ''exec_cmd("rofi -show run")''))
+        (bind "SUPER + tab" (dsp ''exec_cmd("rofi -show window")''))
+
+        # Waybar
+        (bind "SUPER + SHIFT + w" (dsp ''exec_cmd("${killall} -SIGUSR1 .waybar-wrapped")''))
+
+        # Wlogout
+        (bind "SUPER + SHIFT + a" (dsp ''exec_cmd("pkill -x wlogout || wlogout -b 4")''))
+
         # Screen lock
-        [
-          "SUPER,Escape,exec,${hyprlock}"
-          "SUPER,l,exec,${hyprlock}"
-        ]
-      ++
+        (bind "SUPER + Escape" (dsp ''exec_cmd("${hyprlock}")''))
+        (bind "SUPER + l" (dsp ''exec_cmd("${hyprlock}")''))
+
         # Notification manager
-        [
-          "SUPER,w,exec,${swaync-client} -t" # cp closes
-        ]
-      ++
+        (bind "SUPER + w" (dsp ''exec_cmd("${swaync-client} -t")'')) # cp closes
+
         # Bluetooth
-        [
-          "SUPER,p,exec,blueman-manager"
-        ];
+        (bind "SUPER + p" (dsp ''exec_cmd("blueman-manage")''))
+      ];
   };
 }
