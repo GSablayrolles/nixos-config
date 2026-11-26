@@ -82,6 +82,10 @@ in
           mouse_move_enables_dpms = true;
           focus_on_activate = true;
         };
+
+        render = {
+          cm_auto_hdr = 0;
+        };
       };
 
       gesture = [

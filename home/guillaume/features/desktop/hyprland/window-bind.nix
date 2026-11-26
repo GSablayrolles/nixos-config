@@ -66,7 +66,7 @@ in
       (bind "SUPER + SHIFT + Q" (dsp "window.close()"))
       (bind "SUPER + SHIFT + E" (dsp "exit()"))
 
-      (bind "SUPER + F" (dsp ''window.fullscreen({ mode = "fullscreen" })''))
+      (bind "SUPER + F" (dsp ''window.fullscreen({ mode = "maximized" })''))
       (bind "SUPER + SHIFT + F" (dsp ''window.fullscreen({ mode = "fullscreen" })''))
       (bind "SUPER + SHIFT + SPACE" (dsp ''window.float({ action = "toggle" })''))
 
